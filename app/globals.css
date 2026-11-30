@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/*
+ * Melt Studio brand. Accent colors come from the "ms" logo strokes; neutrals and
+ * type (Lexend for display, Poppins for text) come from meltstudio.co.
+ */
+
+:root {
+  --canvas: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #333333;
+  --ink-strong: #101828;
+  --muted: #667085;
+  --line: #e7e9ee;
+  --field: #d0d5dd;
+  --primary: #2b337d;
+  --primary-hover: #232a6a;
+  --primary-ink: #ffffff;
+  --danger: #c4291c;
+  --success: #0e7c8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0d1028;
+    --surface: #151937;
+    --ink: #e8e9f3;
+    --ink-strong: #ffffff;
+    --muted: #a0a4c4;
+    --line: #252a52;
+    --field: #353b6b;
+    --primary: #27b5e9;
+    --primary-hover: #4cc3ef;
+    --primary-ink: #0d1028;
+    --danger: #ff8a7a;
+    --success: #5fd3e1;
+  }
+}
+
+@theme {
+  /* Logo palette */
+  --color-melt-sky: #27b5e9;
+  --color-melt-sun: #fdb619;
+  --color-melt-navy: #2b337d;
+  --color-melt-magenta: #d13d96;
+  --color-melt-red: #e43425;
+  --color-melt-orange: #f36c21;
+  --color-melt-teal: #2ab9cb;
+  --color-melt-graphite: #4f4f4f;
+
+  --shadow-card: 6px 3px 16px 1px rgb(16 24 40 / 0.05);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-melt-sky) 28%, transparent);
+}
