@@ -6,7 +6,7 @@ A todo app for teams: tasks sync between devices and the cloud, can be shared wi
 - **Backend:** Express (MVC, REST, session auth), TypeORM
 - **Database:** Postgres 18 in Docker Compose (`melt-test-db`)
 
-Express and Next.js run in one Node process on **port 3000**: Express serves `/api/*` and passes every other request to Next.js (a Next.js custom server).
+Express and Next.js run in one Node process on **port 3000**: Express serves `/api/*` and passes every other request to Next.js (a Next.js custom server). On Vercel, where the custom server doesn't run, the same Express app serves `/api/*` from a Next.js API route (see [Deploying to Vercel](#deploying-to-vercel)).
 
 ## Getting started
 
@@ -35,7 +35,8 @@ npm run dev             # http://localhost:3000 (migrations run on startup)
 
 ```
 server/                 Express API (runs as native TypeScript, no build step)
-  index.ts              entry: DB + migrations, /api router, Next.js handler
+  index.ts              entry: DB + migrations, Express app, Next.js handler
+  app.ts                the Express app (/api), shared by index.ts and pages/api
   config/env.ts         Zod-validated environment
   db/                   data source, repositories, migrations
   models/               TypeORM entity schemas (User, Task, TaskShare, Session)
@@ -48,6 +49,7 @@ lib/
   schemas.ts            Zod request schemas and response types, shared by client and server
   api.ts                fetch wrapper used by the client
 app/                    Next.js routes: / (todos), /login, /register; providers.tsx
+pages/api/[[...path]].ts  runs the Express app on hosts without the custom server (Vercel)
 components/<feature>/   Component.tsx, Component.data.ts, Component.hooks.ts, Component.utils.ts
 public/sw.js            service worker that caches the app shell (production only)
 ```
@@ -96,12 +98,23 @@ Shared pieces are in `components/brand/` (wordmark, check mark, color stripe) an
 
 ## Migrations
 
-Migrations run automatically when the server starts. To change the schema:
+Migrations run automatically when the server starts (on Vercel, on the first API request of each new function instance). To change the schema:
 
 1. Edit a model in `server/models/`.
 2. `npm run db:migration:generate -- server/db/migrations/<Name>`
 3. In the generated file, change `import { MigrationInterface, QueryRunner }` to `import type { … }`. Node strips types at runtime, so type-only imports need the `type` keyword.
 4. Add the class to `server/db/migrations/index.ts`.
+
+## Deploying to Vercel
+
+Vercel runs only the `next build` output, so `server/index.ts` never starts there. `pages/api/[[...path]].ts` runs the same Express app (`server/app.ts`) as a serverless function instead. It connects to the database and runs pending migrations on its first request.
+
+In the Vercel project's environment variables, set:
+
+- `DATABASE_URL`: a hosted Postgres, such as Neon from the Vercel Marketplace. Use its pooled connection string. Without it every `/api` request fails with a 500, and the function logs say `Invalid environment variables: {"DATABASE_URL":["Required in production"]}`.
+- `DEMO_LOGIN=true`: only if the "Probar la demo" button should work in production.
+
+Then redeploy, because environment variable changes only apply to new deployments.
 
 ## Writing server code
 

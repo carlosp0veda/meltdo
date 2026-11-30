@@ -20,3 +20,21 @@ export const dataSource = new DataSource({
   installExtensions: false,
   logging: isProduction ? ["error", "migration"] : ["error", "warn", "migration"],
 });
+
+let connecting: Promise<void> | undefined;
+
+/**
+ * Connects and runs pending migrations, once per process. Safe to call on every request:
+ * serverless functions (Vercel) have no startup hook, so the API connects on first use.
+ * A failed attempt is forgotten so the next request retries.
+ */
+export function connectDatabase(): Promise<void> {
+  connecting ??= (async () => {
+    if (!dataSource.isInitialized) await dataSource.initialize();
+    await dataSource.runMigrations();
+  })().catch((error: unknown) => {
+    connecting = undefined;
+    throw error;
+  });
+  return connecting;
+}

@@ -24,9 +24,10 @@ const parsed = envSchema.safeParse({
   DEMO_LOGIN: process.env.DEMO_LOGIN ?? String(nodeEnv !== "production"),
 });
 
+// Throw rather than exit: in a serverless function, process.exit() hides the reason.
 if (!parsed.success) {
-  console.error("Invalid environment variables:", z.flattenError(parsed.error).fieldErrors);
-  process.exit(1);
+  const fieldErrors = JSON.stringify(z.flattenError(parsed.error).fieldErrors);
+  throw new Error(`Invalid environment variables: ${fieldErrors}`);
 }
 
 export const env = parsed.data;

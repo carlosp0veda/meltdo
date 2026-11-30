@@ -1,24 +1,22 @@
 // One process, one port: Express serves /api and hands every other request to Next.js.
 // Run with `npm run dev` or `npm start` (Node runs this TypeScript file directly).
+// On Vercel this file doesn't run: pages/api/[[...path]].ts serves the same Express app there.
 import { createServer } from "node:http";
-import express from "express";
 import next from "next";
+import { createApp } from "./app.ts";
 import { env, isProduction } from "./config/env.ts";
-import { dataSource } from "./db/data-source.ts";
-import { createApiRouter } from "./routes/index.ts";
+import { connectDatabase, dataSource } from "./db/data-source.ts";
 
-const app = express();
-app.disable("x-powered-by");
+const app = createApp();
 const server = createServer(app);
 
 const nextApp = next({ dev: !isProduction, hostname: env.HOST, port: env.PORT, httpServer: server });
 const handleNext = nextApp.getRequestHandler();
 
-await dataSource.initialize();
-await dataSource.runMigrations();
+// Connect up front so a bad DATABASE_URL or a failing migration stops the server at startup.
+await connectDatabase();
 await nextApp.prepare();
 
-app.use("/api", createApiRouter());
 app.use((req, res) => handleNext(req, res));
 
 server.listen(env.PORT, env.HOST, () => {
