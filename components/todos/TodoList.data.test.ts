@@ -33,7 +33,7 @@ afterEach(() => {
 
 /** Runs a todo mutation by key, the way the hooks in TodoList.hooks.ts do. */
 function mutate(key: readonly string[], variables: unknown) {
-  return new MutationObserver(queryClient, { mutationKey: key }).mutate(variables);
+  return new MutationObserver<unknown, Error, unknown>(queryClient, { mutationKey: key }).mutate(variables);
 }
 
 const list = () => queryClient.getQueryData<TodoDto[]>(todoKeys.list()) ?? [];

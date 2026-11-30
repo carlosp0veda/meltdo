@@ -47,9 +47,21 @@ export function makeRequest(init: { user?: User; body?: unknown; params?: Record
   } as unknown as Request;
 }
 
+interface FakeResponse {
+  statusCode: number;
+  body: unknown;
+  ended: boolean;
+  cookies: Record<string, unknown>;
+  status: jest.Mock;
+  json: jest.Mock;
+  end: jest.Mock;
+  cookie: jest.Mock;
+  clearCookie: jest.Mock;
+}
+
 /** Records what a handler sent. Methods chain like Express's. */
-export function makeResponse() {
-  const res = {
+export function makeResponse(): FakeResponse & Response {
+  const res: FakeResponse = {
     statusCode: 200,
     body: undefined as unknown,
     ended: false,
@@ -72,5 +84,5 @@ export function makeResponse() {
     }),
     clearCookie: jest.fn(() => res),
   };
-  return res as typeof res & Response;
+  return res as FakeResponse & Response;
 }

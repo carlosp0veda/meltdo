@@ -7,11 +7,11 @@ import { getAccessibleTask, getOwnedTask, listAccessibleTasks } from "./task.ser
 // service decides from the result.
 function mockQueryBuilder(result: unknown) {
   const qb = {
-    leftJoinAndSelect: jest.fn(() => qb),
-    where: jest.fn(() => qb),
-    setParameter: jest.fn(() => qb),
-    andWhere: jest.fn(() => qb),
-    orderBy: jest.fn(() => qb),
+    leftJoinAndSelect: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    setParameter: jest.fn().mockReturnThis(),
+    andWhere: jest.fn().mockReturnThis(),
+    orderBy: jest.fn().mockReturnThis(),
     getOne: jest.fn(async () => result),
     getMany: jest.fn(async () => result),
   };

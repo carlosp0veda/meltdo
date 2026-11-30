@@ -15,9 +15,9 @@ import { createTodo, deleteTodo, getTodo, listTodos, shareTodo, updateTodo } fro
 const mockTasks = { findOneBy: jest.fn(), insert: jest.fn(), update: jest.fn(), delete: jest.fn() };
 const mockUsers = { findOneBy: jest.fn() };
 const mockShareInsert = {
-  insert: jest.fn(() => mockShareInsert),
-  values: jest.fn(() => mockShareInsert),
-  orIgnore: jest.fn(() => mockShareInsert),
+  insert: jest.fn().mockReturnThis(),
+  values: jest.fn().mockReturnThis(),
+  orIgnore: jest.fn().mockReturnThis(),
   execute: jest.fn(async () => undefined),
 };
 const mockUniqueViolation = new Error("duplicate key");

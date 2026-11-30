@@ -26,6 +26,7 @@ npm run dev             # http://localhost:3000 (migrations run on startup)
 | `npm run dev` | Dev server. Restarts on changes in `server/` or `lib/`; Next.js hot-reloads the rest. |
 | `npm run build` / `npm start` | Production build and server. `start` requires `DATABASE_URL`. |
 | `npm run lint` / `npm run typecheck` | ESLint / `tsc --noEmit`. |
+| `npm test` / `npm run test:watch` / `npm run test:coverage` | Jest unit tests (no database needed). `server/` and `lib/` tests run in Node, `components/` tests in jsdom. Tests sit next to the module as `*.test.ts(x)`. |
 | `npm run icons` | Regenerate `app/favicon.ico` and `app/apple-icon.png` from `app/icon.svg`. |
 | `npm run db:up` / `npm run db:down` | Start / stop the Postgres container. |
 | `npm run db:migrate` / `npm run db:migrate:revert` | Run / revert migrations by hand. |

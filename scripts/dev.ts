@@ -28,7 +28,8 @@ function restart(changed: string) {
 
 for (const dir of WATCHED_DIRS) {
   watch(dir, { recursive: true }, (_event, filename) => {
-    if (stopping || !filename || !/\.tsx?$/.test(filename)) return;
+    // Tests don't run in the server, so editing them shouldn't restart it.
+    if (stopping || !filename || !/\.tsx?$/.test(filename) || /(\.test|test-helpers)\.tsx?$/.test(filename)) return;
     clearTimeout(restartTimer);
     restartTimer = setTimeout(() => restart(path.join(dir, filename)), 150);
   });

@@ -33,6 +33,7 @@ const config: Config = {
   collectCoverageFrom: [
     "{server,lib,components}/**/*.{ts,tsx}",
     "!**/*.test.{ts,tsx}",
+    "!**/test-helpers.{ts,tsx}",
     "!**/*.d.ts",
     "!server/index.ts",
     "!server/db/migrations/**",
