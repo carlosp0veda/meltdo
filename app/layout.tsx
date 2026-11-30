@@ -16,7 +16,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Melt Todos",
+  title: "Meltdo",
   description: "Tareas compartidas que se sincronizan entre tus dispositivos y funcionan sin conexión.",
 };
 
