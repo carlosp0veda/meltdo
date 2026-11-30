@@ -1,8 +1,7 @@
 import { verifyAgainstDummy, verifyPassword } from "../services/password.service.ts";
 import { createSession, destroySession } from "../services/session.service.ts";
-import { findOrCreateDemoUser } from "../services/user.service.ts";
 import { makeRequest, makeResponse, makeUser } from "../test-helpers.ts";
-import { demoLogin, login, logout, me } from "./auth.controller.ts";
+import { login, logout, me } from "./auth.controller.ts";
 
 const mockLoginQuery = {
   addSelect: jest.fn().mockReturnThis(),
@@ -22,7 +21,6 @@ jest.mock("../services/session.service.ts", () => ({
   createSession: jest.fn(async () => "new-token"),
   destroySession: jest.fn(),
 }));
-jest.mock("../services/user.service.ts", () => ({ findOrCreateDemoUser: jest.fn() }));
 
 const user = makeUser({ password: "scrypt$salt$hash" });
 
@@ -80,19 +78,6 @@ describe("login", () => {
     expect(verifyAgainstDummy).toHaveBeenCalledWith("s3cret-pass");
     expect(error).toMatchObject({ status: 401, message: "Invalid email or password" });
     expect(createSession).not.toHaveBeenCalled();
-  });
-});
-
-describe("demoLogin", () => {
-  it("signs in as the shared demo account", async () => {
-    const demo = makeUser({ id: "demo-id", email: "test@meltstudio.co" });
-    jest.mocked(findOrCreateDemoUser).mockResolvedValue(demo);
-
-    const { res } = await call(demoLogin);
-
-    expect(createSession).toHaveBeenCalledWith("demo-id");
-    expect(res.cookie).toHaveBeenCalledWith("sid", "new-token", expect.any(Object));
-    expect(res.body).toMatchObject({ id: "demo-id" });
   });
 });
 

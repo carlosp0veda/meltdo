@@ -6,9 +6,6 @@ export const TODO_STATUSES = ["todo", "in_progress", "done"] as const;
 export const todoStatusSchema = z.enum(TODO_STATUSES);
 export type TodoStatus = z.infer<typeof todoStatusSchema>;
 
-/** The shared account behind "Probar la demo" on the login page (POST /api/auth/demo). */
-export const DEMO_USER_EMAIL = "test@meltstudio.co";
-
 const emailField = z.string().trim().toLowerCase().pipe(z.email().max(255));
 const titleField = z.string().trim().min(1, "Title is required").max(200);
 const descriptionField = z.string().trim().max(5000);
@@ -74,11 +71,6 @@ export interface TodoDto {
   isOwner: boolean;
   createdAt: string;
   updatedAt: string;
-}
-
-/** GET /api/auth/demo. The route only exists while the demo login is on. */
-export interface DemoLoginDto {
-  email: string;
 }
 
 export interface ApiErrorBody {

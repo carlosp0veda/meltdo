@@ -1,6 +1,5 @@
 import express, { Router } from "express";
-import { env } from "../config/env.ts";
-import { demoInfo, demoLogin, login, logout, me } from "../controllers/auth.controller.ts";
+import { login, logout, me } from "../controllers/auth.controller.ts";
 import {
   createTodo,
   deleteTodo,
@@ -35,10 +34,6 @@ export function createApiRouter(): Router {
   api.post("/auth/login", login);
   api.post("/auth/logout", logout);
   api.get("/auth/me", authenticate, me);
-  if (env.DEMO_LOGIN) {
-    api.get("/auth/demo", demoInfo);
-    api.post("/auth/demo", demoLogin);
-  }
 
   const todos = Router();
   todos.use(authenticate);

@@ -1,13 +1,9 @@
-import { DEMO_USER_EMAIL } from "../../lib/schemas.ts";
 import { makeUser } from "../test-helpers.ts";
-import { HttpError } from "../utils/http-error.ts";
-import { hashPassword } from "./password.service.ts";
-import { findOrCreateDemoUser, registerUser } from "./user.service.ts";
+import { registerUser } from "./user.service.ts";
 
 const mockUsers = {
   existsBy: jest.fn(),
   insert: jest.fn(),
-  findOneBy: jest.fn(),
   findOneByOrFail: jest.fn(),
 };
 const mockUniqueViolation = new Error("duplicate key value violates unique constraint");
@@ -57,47 +53,5 @@ describe("registerUser", () => {
     const failure = new Error("connection lost");
     mockUsers.insert.mockRejectedValue(failure);
     await expect(registerUser(input)).rejects.toBe(failure);
-  });
-});
-
-describe("findOrCreateDemoUser", () => {
-  it("reuses the demo account when it exists", async () => {
-    const demo = makeUser({ email: DEMO_USER_EMAIL });
-    mockUsers.findOneBy.mockResolvedValue(demo);
-
-    await expect(findOrCreateDemoUser()).resolves.toBe(demo);
-    expect(mockUsers.findOneBy).toHaveBeenCalledWith({ email: DEMO_USER_EMAIL });
-    expect(mockUsers.insert).not.toHaveBeenCalled();
-  });
-
-  it("creates it on first use with a random password nobody knows", async () => {
-    const demo = makeUser({ email: DEMO_USER_EMAIL });
-    mockUsers.findOneBy.mockResolvedValue(null);
-    mockUsers.existsBy.mockResolvedValue(false);
-    mockUsers.insert.mockResolvedValue({ identifiers: [{ id: demo.id }] });
-    mockUsers.findOneByOrFail.mockResolvedValue(demo);
-
-    await expect(findOrCreateDemoUser()).resolves.toBe(demo);
-    expect(mockUsers.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Demo User", email: DEMO_USER_EMAIL }),
-    );
-    const password = jest.mocked(hashPassword).mock.calls[0][0];
-    expect(password.length).toBeGreaterThanOrEqual(32);
-  });
-
-  it("uses the account another request created at the same moment", async () => {
-    const demo = makeUser({ email: DEMO_USER_EMAIL });
-    mockUsers.findOneBy.mockResolvedValue(null);
-    mockUsers.existsBy.mockResolvedValue(true); // the other request got there first
-    mockUsers.findOneByOrFail.mockResolvedValue(demo);
-
-    await expect(findOrCreateDemoUser()).resolves.toBe(demo);
-    expect(mockUsers.findOneByOrFail).toHaveBeenCalledWith({ email: DEMO_USER_EMAIL });
-  });
-
-  it("rethrows errors other than a conflict", async () => {
-    mockUsers.findOneBy.mockResolvedValue(null);
-    mockUsers.existsBy.mockRejectedValue(new HttpError(500, "boom"));
-    await expect(findOrCreateDemoUser()).rejects.toMatchObject({ status: 500 });
   });
 });

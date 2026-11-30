@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { DEMO_USER_EMAIL, loginSchema, type DemoLoginDto } from "../../lib/schemas.ts";
+import { loginSchema } from "../../lib/schemas.ts";
 import { users } from "../db/repositories.ts";
 import { currentUser } from "../middleware/authenticate.ts";
 import { verifyAgainstDummy, verifyPassword } from "../services/password.service.ts";
@@ -9,7 +9,6 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "../services/session.service.ts";
-import { findOrCreateDemoUser } from "../services/user.service.ts";
 import { readCookie } from "../utils/cookies.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { userView } from "../views/user.view.ts";
@@ -29,19 +28,6 @@ export const login: RequestHandler = async (req, res) => {
     : await verifyAgainstDummy(input.password);
   if (!user || !valid) throw new HttpError(401, "Invalid email or password");
 
-  const token = await createSession(user.id);
-  res.cookie(SESSION_COOKIE, token, sessionCookieOptions);
-  res.json(userView(user));
-};
-
-/** GET /api/auth/demo: tells the login page to offer the demo account. Only routed when DEMO_LOGIN is on. */
-export const demoInfo: RequestHandler = (_req, res) => {
-  res.json({ email: DEMO_USER_EMAIL } satisfies DemoLoginDto);
-};
-
-/** POST /api/auth/demo: signs in as the shared demo account. Only routed when DEMO_LOGIN is on. */
-export const demoLogin: RequestHandler = async (_req, res) => {
-  const user = await findOrCreateDemoUser();
   const token = await createSession(user.id);
   res.cookie(SESSION_COOKIE, token, sessionCookieOptions);
   res.json(userView(user));

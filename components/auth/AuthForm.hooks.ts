@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { ApiError } from "@/lib/api";
-import type { CreateUserInput, DemoLoginDto, LoginInput, UserDto } from "@/lib/schemas";
-import { authKeys, createUser, demoLogin, fetchDemoLogin, fetchMe, login, logout } from "./AuthForm.data";
+import type { CreateUserInput, LoginInput, UserDto } from "@/lib/schemas";
+import { authKeys, createUser, fetchMe, login, logout } from "./AuthForm.data";
 
 export function useMe() {
   return useQuery<UserDto, ApiError>({
@@ -28,29 +28,6 @@ export function useLogin() {
   return useMutation<UserDto, ApiError, LoginInput>({
     mutationFn: login,
     // Fail right away when offline instead of waiting for a connection.
-    networkMode: "always",
-    onSuccess: (user) => {
-      onSignedIn(queryClient, user);
-      router.replace("/");
-    },
-  });
-}
-
-/** The demo account's email when the server offers the demo login; an error (404) when it doesn't. */
-export function useDemoAvailability() {
-  return useQuery<DemoLoginDto, ApiError>({
-    queryKey: authKeys.demo,
-    queryFn: fetchDemoLogin,
-    retry: false,
-    staleTime: Infinity,
-  });
-}
-
-export function useDemoLogin() {
-  const queryClient = useQueryClient();
-  const router = useRouter();
-  return useMutation<UserDto, ApiError, void>({
-    mutationFn: demoLogin,
     networkMode: "always",
     onSuccess: (user) => {
       onSignedIn(queryClient, user);

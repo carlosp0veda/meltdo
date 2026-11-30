@@ -65,8 +65,6 @@ All bodies are JSON. Errors are `{ "error": string, "issues"?: [{ path, message 
 | `POST` | `/api/auth/login` | Sign in `{ email, password }` |
 | `POST` | `/api/auth/logout` | Sign out |
 | `GET` | `/api/auth/me` | Current user |
-| `GET` | `/api/auth/demo` | `{ email }` of the demo account, or 404 when the demo login is off |
-| `POST` | `/api/auth/demo` | Sign in as the demo account (404 when the demo login is off) |
 | `GET` | `/api/todos` | Your todos plus todos shared with you |
 | `POST` | `/api/todos` | Create `{ id?, title, description?, status? }` |
 | `GET` | `/api/todos/:id` | Get one |
@@ -80,8 +78,6 @@ All bodies are JSON. Errors are `{ "error": string, "issues"?: [{ path, message 
 ## How it works
 
 **Sessions.** Signing in creates a row in `sessions` and sets an HTTP-only `sid` cookie (`SameSite=Lax`, `Secure` in production). The table stores the SHA-256 of the token, not the token itself. A session expires after `SESSION_TTL_DAYS` (30 by default) without use. Passwords are hashed with scrypt from `node:crypto`.
-
-**Demo login.** The login page has a "Probar la demo" button that signs in as `test@meltstudio.co` (`DEMO_USER_EMAIL` in `lib/schemas.ts`) without a password. The account is created on first use with a random password nobody knows, so `POST /api/auth/demo` is the only way in. If someone already registered that email, their account is used as it is. Everyone who uses the demo shares the account and its todos. It's on by default outside production. In production it's off unless `DEMO_LOGIN=true`, and while it's off both `/api/auth/demo` routes return 404 and the button is hidden.
 
 **Offline and sync.** TanStack Query persists its cache to `localStorage`. While offline, changes are applied to the screen immediately and queued as paused mutations, which also survive a reload. When the connection returns they are sent in order, then the list refetches. New todos get their id on the client, so a replayed create returns the existing todo instead of making a duplicate. Conflicts are last write wins. In production, `public/sw.js` caches the pages and static assets so the app opens without a connection.
 
@@ -110,10 +106,7 @@ Migrations run automatically when the server starts (on Vercel, on the first API
 
 Vercel runs only the `next build` output, so `server/index.ts` never starts there. `pages/api/[[...path]].ts` runs the same Express app (`server/app.ts`) as a serverless function instead. It connects to the database and runs pending migrations on its first request.
 
-In the Vercel project's environment variables, set:
-
-- `DATABASE_URL`: a hosted Postgres, such as Neon from the Vercel Marketplace. Use its pooled connection string. Without it every `/api` request fails with a 500, and the function logs say `Invalid environment variables: {"DATABASE_URL":["Required in production"]}`.
-- `DEMO_LOGIN=true`: only if the "Probar la demo" button should work in production.
+In the Vercel project's environment variables, set `DATABASE_URL` to a hosted Postgres, such as Neon from the Vercel Marketplace. Use its pooled connection string. Without it every `/api` request fails with a 500, and the function logs say `Invalid environment variables: {"DATABASE_URL":["Required in production"]}`.
 
 Then redeploy, because environment variable changes only apply to new deployments.
 
